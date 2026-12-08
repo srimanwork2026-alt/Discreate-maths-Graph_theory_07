@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GATE MASTERY | Graph Theory — Lesson 07</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap');
+
+:root{
+ --bg:#101827;--bg2:#17253a;--gold:#d9b574;--gold2:#f0d9a8;
+ --paper:#fffaf1;--ink:#292e38;--muted:#827c71;
+ --line:#e8dfce;--blue:#263f61;--green:#477a5a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{height:76px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#0b1220;border-bottom:1px solid #344258;position:sticky;top:0;z-index:30}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:40px;height:40px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:22px;border-radius:12px;transform:rotate(-5deg)}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:2px}
+.brand-name small{display:block;font-size:9px;color:#aab6c7;letter-spacing:3px;margin-top:3px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid #52637a;background:#1b2a40;color:#fff;border-radius:9px;padding:10px 14px;transition:.25s}
+.btn:hover{background:#344b69;transform:translateY(-2px)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#172236;font-weight:800}
+.btn.icon{width:40px;height:40px;padding:0;font-size:17px}
+.progress-area{height:3px;background:#293950}
+.progress-bar{height:3px;background:var(--gold);width:0;transition:width .4s}
+.hero-strip{max-width:1150px;margin:23px auto 0;padding:0 20px;display:flex;justify-content:space-between;align-items:center;color:#aab7c8;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.hero-strip strong{color:var(--gold);font-weight:700}
+.reading-toolbar{position:sticky;top:76px;z-index:20;display:flex;justify-content:center;align-items:center;gap:7px;padding:12px;background:#121e30eF;backdrop-filter:blur(15px);border-bottom:1px solid #2c3b50;flex-wrap:wrap}
+.reading-toolbar .btn{padding:8px 12px;font-size:13px}
+.page-count{font-size:13px;color:#c4ccda}
+.page-count input{width:46px;background:#0b1525;color:white;border:1px solid #53647b;padding:7px;border-radius:6px;text-align:center}
+.book-stage{padding:20px 20px 45px;perspective:2400px}
+.book{width:min(1180px,100%);margin:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;filter:drop-shadow(0 25px 40px #0008);transform-style:preserve-3d}
+.book:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;transform:translateX(-50%);z-index:5;pointer-events:none;background:linear-gradient(90deg,#0005,#fff3 40%,#0004 70%,#fff2)}
+.page{min-width:0;min-height:735px;height:min(78vh,850px);position:relative;padding:60px clamp(28px,5vw,65px) 72px;background:var(--paper);color:var(--ink);font-family:'Playfair Display',Georgia,serif;font-size:17px;line-height:1.85;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d5c6aa transparent}
+.page.left{border-radius:12px 0 0 12px;border-right:1px solid #ddd1bc}
+.page.right{border-radius:0 12px 12px 0}
+.page h1{font-size:clamp(28px,3vw,39px);line-height:1.2;color:#1e3552;margin-top:0}
+.page h2{font-size:26px;color:#1e3552;border-bottom:1px solid #d8bd8b;padding-bottom:12px}
+.page h3{font-size:20px;color:#31516f;margin-top:26px}
+.page p{margin:14px 0}
+.page li{margin:9px 0}
+.page-number{position:absolute;bottom:23px;left:0;width:100%;text-align:center;font:12px 'DM Sans',sans-serif;color:#a39a89;letter-spacing:2px}
+.page-number:before{content:"—  "}
+.page-number:after{content:"  —"}
+.cover{min-height:590px;height:100%;border:1px solid #cba96b;outline:5px solid #263d5a;outline-offset:-12px;background:radial-gradient(ellipse at 50% 42%,#385477 0%,transparent 62%),linear-gradient(145deg,#111e32,#243e5d 60%,#132238);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px;color:white;position:relative;overflow:hidden}
+.cover:before,.cover:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #d9b57435;border-radius:50%}
+.cover:before{top:-140px;left:-140px}
+.cover:after{bottom:-140px;right:-140px}
+.cover-emblem{width:82px;height:82px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:35px;margin-bottom:30px;box-shadow:0 0 30px #d9b57424}
+.cover-kicker{font:11px 'DM Sans',sans-serif;letter-spacing:5px;color:var(--gold2)}
+.cover h1{font-size:clamp(35px,5vw,57px);letter-spacing:5px;color:#f2d7a0;margin:23px 0}
+.cover h2{border:0;color:#fff;font-size:24px;letter-spacing:2px}
+.cover p{font:14px 'DM Sans',sans-serif;color:#d5ddeb;max-width:380px}
+.cover-bottom{position:absolute;bottom:42px;font:10px 'DM Sans',sans-serif;letter-spacing:3px;color:#d9bd86}
+.section-label{display:inline-flex;align-items:center;gap:8px;font:700 10px 'DM Sans',sans-serif;letter-spacing:2px;color:#9a7136;text-transform:uppercase;margin-bottom:16px}
+.section-label:before{content:"";width:22px;height:1px;background:#b18b50}
+.callout{background:#f2eee5;border-left:4px solid #c7a05b;padding:16px 19px;margin:21px 0;border-radius:0 8px 8px 0}
+.formula{background:linear-gradient(135deg,#edf1f5,#e4eaf0);color:#203b5c;border:1px solid #dce3e9;border-radius:9px;padding:18px;text-align:center;font-size:22px;font-weight:700;margin:20px 0;box-shadow:0 5px 15px #1a30400b}
+.example{border:1px solid #ded4c3;border-radius:10px;padding:19px;margin:20px 0;background:#fffdf8}
+.example-title{font:800 11px 'DM Sans',sans-serif;color:#a77b38;letter-spacing:2px;text-transform:uppercase}
+.diagram{background:#f3f0e9;border-radius:10px;padding:18px;margin:20px 0;text-align:center;border:1px solid #e6dfd1}
+.diagram svg{max-width:100%;height:auto}
+.diagram-caption{font:12px 'DM Sans',sans-serif;color:#81796c;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:18px 0;font:14px 'DM Sans',sans-serif}
+th,td{border:1px solid #ded6c8;padding:11px;text-align:center}
+th{background:#e9e5dc;color:#263d5a}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:10px 8px 10px 45px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:9px;background:#243e5d;color:#fff;display:grid;place-items:center;font:700 13px 'DM Sans',sans-serif}
+.question{background:#fffdf8;border:1px solid #e1d8c9;border-radius:11px;padding:19px;margin:19px 0}
+.question-title{font:700 15px 'DM Sans',sans-serif;line-height:1.6}
+.question button{display:block;width:100%;text-align:left;margin:9px 0;padding:11px 14px;background:#edf0f3;color:#2c4058;border:1px solid #d9e0e5;border-radius:7px;font:14px 'DM Sans',sans-serif;transition:.2s}
+.question button:hover:not(:disabled){background:#dce6ef}
+.question button:disabled{cursor:default;opacity:.85}
+.answer{display:none;margin-top:12px;padding:13px;border-radius:8px;background:#e7f1e7;color:#2e5036;font:14px 'DM Sans',sans-serif}
+.answer.show{display:block}
+.toc{position:fixed;z-index:50;top:0;left:-360px;width:330px;height:100vh;background:#101c2e;padding:25px;overflow-y:auto;transition:left .35s;box-shadow:15px 0 45px #0007}
+.toc.open{left:0}
+.toc h2{font-family:'Playfair Display',serif;color:var(--gold)}
+.toc p{font-size:12px;color:#9eacbf}
+.toc button{display:block;width:100%;text-align:left;margin:7px 0;background:#1a2b42;border:1px solid #354961}
+.toc button.selected{border-color:var(--gold);color:var(--gold)}
+.overlay{display:none;position:fixed;inset:0;z-index:49;background:#0009}
+.overlay.show{display:block}
+.bottom-info{max-width:1150px;margin:0 auto 30px;padding:0 20px;display:flex;justify-content:space-between;gap:10px;color:#9eacbf;font:12px 'DM Sans',sans-serif;flex-wrap:wrap}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:#263d5a;color:white;padding:12px 20px;border:1px solid #d9b574;border-radius:30px;opacity:0;pointer-events:none;transition:.3s;z-index:100;font:13px 'DM Sans',sans-serif}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.reader-dark .page{background:#202b39;color:#e9edf1}
+.reader-dark .page h1,.reader-dark .page h2,.reader-dark .page h3{color:#d6dfec}
+.reader-dark .formula,.reader-dark .callout,.reader-dark .diagram,.reader-dark .example,.reader-dark .question{background:#2b394a;color:#edf1f6;border-color:#48566a}
+.reader-dark th{background:#34465b;color:white}
+.reader-dark td{border-color:#526174}
+.reader-dark .question button{background:#3a4b60;color:white;border-color:#52647b}
+.reader-dark .answer{background:#294637;color:#e4f4e7}
+.turn-next{animation:flipNext .7s ease}
+.turn-prev{animation:flipPrev .7s ease}
+@keyframes flipNext{0%{transform:rotateY(0);filter:brightness(1)}40%{transform:rotateY(-13deg);filter:brightness(.8)}100%{transform:rotateY(0);filter:brightness(1)}}
+@keyframes flipPrev{0%{transform:rotateY(0);filter:brightness(1)}40%{transform:rotateY(13deg);filter:brightness(.8)}100%{transform:rotateY(0);filter:brightness(1)}}
+@media(max-width:760px){
+ .topbar{height:65px;padding:0 13px}
+ .brand-name{font-size:14px}
+ .top-actions .desktop-only{display:none}
+ .reading-toolbar{top:65px;padding:9px 5px;gap:5px}
+ .reading-toolbar .btn{padding:8px 10px;font-size:12px}
+ .book{display:block;min-height:75vh}
+ .book:after{display:none}
+ .page{display:none;min-height:75vh;height:auto;padding:35px 25px 65px;border-radius:10px!important;font-size:17px}
+ .page.active{display:block}
+ .page h1{font-size:30px}
+ .page h2{font-size:24px}
+ .cover{min-height:67vh}
+ .hero-strip{margin-top:15px;font-size:10px}
+ .book-stage{padding:10px 9px 25px}
+ .bottom-info{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  <div class="brand-name">GATE MASTERY<small>THE DIGITAL LEARNING LIBRARY</small></div>
+ </div>
+ <div class="top-actions">
+  <button class="btn desktop-only" onclick="showBookmarks()">☆ Saved pages</button>
+  <button class="btn" onclick="toggleTOC()">☰ Contents</button>
+ </div>
+</header>
+<div class="progress-area"><div class="progress-bar" id="progress"></div></div>
+<div class="hero-strip">
+ <span><strong>Computer Science</strong> / Discrete Mathematics</span>
+ <span>Volume 01 · Lesson 07</span>
+</div>
+<nav class="reading-toolbar">
+ <button class="btn icon" title="Decrease font" onclick="changeFont(-1)">A−</button>
+ <button class="btn icon" title="Increase font" onclick="changeFont(1)">A+</button>
+ <button class="btn icon" title="Toggle reading mode" onclick="toggleTheme()">◐</button>
+ <button class="btn icon" title="Bookmark this page" onclick="bookmark()">☆</button>
+ <button class="btn" onclick="previous()">← Previous</button>
+ <span class="page-count"><input id="pageInput" type="number" min="1" value="1"> / <span id="total"></span></span>
+ <button class="btn gold" onclick="go()">Go</button>
+ <button class="btn gold" onclick="next()">Next →</button>
+</nav>
+<main class="book-stage"><div class="book" id="book"></div></main>
+<div class="bottom-info">
+ <span>Use ← → arrow keys to turn pages</span>
+ <span>Swipe left or right on mobile</span>
+ <span id="savedStatus">Your reading progress is saved automatically</span>
+</div>
+<aside class="toc" id="toc">
+ <h2>Book Contents</h2>
+ <p>Choose a section to jump directly to that page.</p>
+ <div id="tocList"></div>
+ <button class="btn" onclick="toggleTOC()" style="margin-top:20px">Close contents ×</button>
+</aside>
+<div class="overlay" id="overlay" onclick="toggleTOC()"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const pages=[
+{cover:true,title:"GRAPH THEORY",subtitle:"LESSON 07",description:"Cut Vertices · Vertex Connectivity · Eulerian Graphs · Euler Trails",tag:"DISCRETE MATHEMATICS"},
+{title:"Lesson 07 — Roadmap",body:`<div class="section-label">Lesson 07 · Overview</div><h1>Connectivity and Eulerian Graphs</h1><p>This lesson extends connectivity from edges to vertices and then studies trails that traverse every edge exactly once.</p><h2>What You Will Learn</h2><ol class="steps"><li>Cut vertices and articulation points</li><li>Cut vertex sets and key statements about bridges</li><li>Vertex connectivity κ(G)</li><li>The inequality κ(G) ≤ λ(G) ≤ δ(G)</li><li>Trails and closed trails</li><li>Euler circuits and Eulerian graphs</li><li>Euler lines and semi-Eulerian graphs</li><li>GATE-style theorem applications and practice</li></ol><div class="callout"><b>Learning objective:</b> Recognize vertex cuts, compare connectivity measures and decide whether a graph is Eulerian or semi-Eulerian from its degrees and connectivity.</div>`},
+{title:"Cut Vertex / Articulation Point",body:`<div class="section-label">01 · Vertex connectivity</div><h1>Cut Point / Cut Vertex</h1><p>A <b>cut vertex</b>, also called an <b>articulation point</b>, is a vertex whose removal, together with all its incident edges, increases the number of connected components of the graph.</p><div class="formula">v is a cut vertex ⇔ c(G − v) &gt; c(G)</div><p>Here c(G) is the number of connected components of G.</p><h2>How to identify one</h2><ol class="steps"><li>Choose a vertex v.</li><li>Delete v and every edge incident to v.</li><li>Count the connected components before and after deletion.</li><li>If the number increases, v is a cut vertex.</li></ol><div class="example"><div class="example-title">Example: two triangles sharing one vertex</div><p>Suppose two triangles have exactly one common vertex. Removing the common vertex separates the remaining vertices into two components. Therefore, the shared vertex is an articulation point.</p></div><div class="callout"><b>Important:</b> Removing a vertex means removing its incident edges as well. Do not test vertex connectivity by deleting only the vertex label.</div>`},
+{title:"Cut Vertex Sets and Bridge Statements",body:`<div class="section-label">02 · Key statements</div><h1>Cut Vertex Sets</h1><p>A <b>cut vertex set</b> is a set of vertices whose removal disconnects the graph (or reduces it to the trivial graph, under the connectivity convention being used).</p><h2>Statement S₁</h2><p><b>If a cut edge (bridge) exists, then a cut vertex exists.</b></p><p>This needs the endpoint-degree qualification in the stated version: if both endpoints of the bridge have degree at least 2, at least one endpoint is a cut vertex (in fact, each endpoint separates the nontrivial side from the other side).</p><div class="callout"><b>Exception to remember:</b> In K₂, the single edge is a bridge, but removing either endpoint leaves one vertex, not a disconnected graph. Thus neither endpoint is a cut vertex under the increase-in-components definition.</div><h2>Statement S₂</h2><p><b>If a cut point exists, a cut edge does not necessarily exist.</b></p><div class="example"><div class="example-title">Counterexample</div><p>Two triangles sharing exactly one vertex have a cut vertex at the shared vertex. However, every edge belongs to a triangle cycle, so no edge is a bridge.</p></div><div class="formula">Cut vertex ⇏ necessarily a bridge</div>`},
+{title:"Visualizing an Articulation Point",body:`<div class="section-label">03 · Structural intuition</div><h1>Why a Cut Vertex Matters</h1><p>A cut vertex acts as a single-vertex bottleneck. Different regions of the graph may be connected only through that vertex.</p><div class="diagram"><svg viewBox="0 0 440 190" role="img" aria-label="Two triangles sharing a central articulation vertex"><g stroke="#52677d" stroke-width="3" fill="none"><path d="M75 55 L145 55 L110 125 Z M295 55 L365 55 L330 125 Z"/><path d="M145 55 L220 90 L295 55" stroke="#b18b50" stroke-width="4"/></g><g fill="#263f61" stroke="#fff" stroke-width="2"><circle cx="75" cy="55" r="8"/><circle cx="145" cy="55" r="8"/><circle cx="110" cy="125" r="8"/><circle cx="295" cy="55" r="8"/><circle cx="365" cy="55" r="8"/><circle cx="330" cy="125" r="8"/></g><circle cx="220" cy="90" r="11" fill="#b77d35" stroke="#fff" stroke-width="2"/><text x="220" y="72" text-anchor="middle" fill="#263f61" font-size="12" font-weight="bold">Cut vertex</text></svg><div class="diagram-caption">Conceptual illustration: the shared central vertex is the only connection between the two sides.</div></div><h2>Compare edge and vertex removal</h2><ul><li><b>Bridge:</b> removing one edge increases the number of components.</li><li><b>Cut vertex:</b> removing one vertex and its incident edges increases the number of components.</li></ul><div class="callout"><b>GATE approach:</b> For a cut-vertex question, test vertex deletion. For a bridge question, test edge deletion. These are different operations.</div>`},
+{title:"Vertex Connectivity κ(G)",body:`<div class="section-label">04 · Connectivity parameter</div><h1>Vertex Connectivity — κ(G)</h1><p><b>Vertex connectivity</b>, denoted by κ(G), is the minimum number of vertices whose removal makes G disconnected or reduces it to a trivial graph, according to the standard convention.</p><div class="formula">κ(G) = minimum size of a vertex cut</div><h2>Interpretation</h2><ul><li>κ(G) measures how many vertices must be removed to break the graph apart.</li><li>A graph with a cut vertex has vertex connectivity 1 (subject to the usual small-graph conventions).</li><li>A graph with no cut vertex may still become disconnected after removing two or more vertices.</li></ul><div class="example"><div class="example-title">Example</div><p>If deleting one particular vertex disconnects a connected graph, one vertex is sufficient to disconnect it. Hence κ(G)=1.</p></div><div class="callout"><b>Do not confuse:</b> κ(G) counts vertices removed. λ(G) counts edges removed.</div>`},
+{title:"Connectivity Inequality",body:`<div class="section-label">05 · Must-know theorem</div><h1>κ(G) ≤ λ(G) ≤ δ(G)</h1><div class="formula">Vertex connectivity ≤ Edge connectivity ≤ Minimum degree</div><p>For a connected graph under the standard connectivity conventions:</p><table><tr><th>Symbol</th><th>Meaning</th><th>What is removed?</th></tr><tr><td>κ(G)</td><td>Vertex connectivity</td><td>Vertices</td></tr><tr><td>λ(G)</td><td>Edge connectivity</td><td>Edges</td></tr><tr><td>δ(G)</td><td>Minimum degree</td><td>Degree count</td></tr></table><h2>Why λ(G) ≤ δ(G)?</h2><p>Choose a vertex of minimum degree δ(G). Removing all edges incident to that vertex isolates it. This gives an edge cut of size δ(G). Since λ(G) is the minimum edge-cut size, λ(G) cannot be larger.</p><h2>Why κ(G) ≤ λ(G)?</h2><p>A standard connectivity theorem states that the minimum number of vertices needed to disconnect a graph is no greater than the minimum number of edges needed to disconnect it. The inequality compares the two minimum cut sizes.</p><div class="callout"><b>GATE memory line:</b> κ is vertex connectivity, λ is edge connectivity, and δ is minimum degree. Memorize the order κ ≤ λ ≤ δ.</div>`},
+{title:"Trails and Closed Trails",body:`<div class="section-label">06 · Eulerian foundations</div><h1>Trail and Closed Trail</h1><p>A <b>trail</b> is an alternating sequence of vertices and edges in which no edge is repeated. Vertices may repeat.</p><div class="formula">Trail: edges do not repeat</div><p>A <b>closed trail</b> is a trail whose starting and ending vertices are the same.</p><div class="formula">Closed trail: v₀ = vₖ</div><h2>Key distinction</h2><ul><li>A trail may revisit a vertex.</li><li>A closed trail starts and ends at the same vertex.</li><li>A closed trail still cannot repeat an edge.</li></ul><div class="example"><div class="example-title">Illustration</div><p>A route that starts at A, traverses distinct edges, revisits B, and eventually returns to A is a closed trail if no edge was used twice.</p></div><div class="callout"><b>GATE trap:</b> “Closed” refers to the start and end vertices. It does not permit repeating edges.</div>`},
+{title:"Euler Circuit and Eulerian Graph",body:`<div class="section-label">07 · Euler circuit</div><h1>Euler Circuit (Euler Cycle)</h1><p>An <b>Euler circuit</b> is a closed trail that covers every edge of the graph exactly once.</p><div class="formula">Euler circuit = closed trail + every edge exactly once</div><p>An <b>Eulerian graph</b> is a connected, non-trivial graph that contains an Euler circuit.</p><h2>Conditions to check</h2><ol class="steps"><li>The graph must be connected (ignoring isolated vertices if using the usual edge-containing-subgraph convention).</li><li>Every vertex must have even degree.</li><li>The Euler circuit traverses each edge exactly once and returns to its starting vertex.</li></ol><div class="callout"><b>Important:</b> Even degrees alone are not sufficient if the graph is disconnected.</div>`},
+{title:"Eulerian Graph Theorem",body:`<div class="section-label">08 · Fundamental theorem</div><h1>Eulerian Graph Theorem</h1><p>A connected, non-trivial graph G is Eulerian <b>if and only if</b> every vertex of G has even degree.</p><div class="formula">G is Eulerian ⇔ G is connected and every vertex has even degree</div><h2>Both directions</h2><p><b>Necessary:</b> During an Euler circuit, whenever the route enters a vertex it must also leave it. The incident edges are paired, so every vertex has even degree.</p><p><b>Sufficient:</b> In a connected graph where every vertex has even degree, a closed trail can be formed and extended until every edge is included exactly once.</p><h2>Disconnected counterexample</h2><p>Consider six vertices split into two disjoint triangles, C₃ ∪ C₃. Every vertex has degree 2, which is even. However, the graph is disconnected, so no single closed trail can cover edges in both components.</p><div class="callout"><b>GATE trap:</b> Check connectivity as well as degree parity. “All degrees even” alone is not enough.</div>`},
+{title:"Euler Line / Euler Path",body:`<div class="section-label">09 · Open Euler trail</div><h1>Euler Line (Euler Path)</h1><p>An <b>Euler line</b> is an open trail that traverses every edge exactly once. Its starting and ending vertices are different.</p><div class="formula">Euler line = open trail + every edge exactly once</div><h2>Degree condition</h2><p>A connected graph has an Euler line when it has exactly two vertices of odd degree. The Euler line starts at one odd-degree vertex and ends at the other.</p><div class="callout"><b>Remember:</b> An Euler circuit has zero odd-degree vertices. An open Euler line has exactly two odd-degree vertices.</div>`},
+{title:"Semi-Eulerian Graph Theorem",body:`<div class="section-label">10 · Fundamental theorem</div><h1>Semi-Eulerian Graph</h1><p>A connected graph is <b>semi-Eulerian</b> if it has an Euler line but no Euler circuit.</p><div class="formula">Connected + exactly 2 odd-degree vertices ⇔ Euler line</div><h2>How to decide</h2><ol class="steps"><li>Check that all vertices with nonzero degree belong to one connected component.</li><li>Count the odd-degree vertices.</li><li>Zero odd-degree vertices: Euler circuit exists.</li><li>Exactly two odd-degree vertices: open Euler line exists.</li><li>More than two odd-degree vertices: neither type of Euler traversal covers every edge exactly once.</li></ol><div class="callout"><b>Handshaking reminder:</b> The number of odd-degree vertices in any finite undirected graph is always even.</div>`},
+{title:"Eulerian vs Semi-Eulerian",body:`<div class="section-label">11 · Comparison table</div><h1>Eulerian vs Semi-Eulerian</h1><table><tr><th>Property</th><th>Eulerian</th><th>Semi-Eulerian</th></tr><tr><td>Traversal</td><td>Euler circuit</td><td>Euler line</td></tr><tr><td>Start and end</td><td>Same vertex</td><td>Different vertices</td></tr><tr><td>Odd-degree vertices</td><td>0</td><td>Exactly 2</td></tr><tr><td>Connectedness</td><td>Connected (edge-containing graph)</td><td>Connected (edge-containing graph)</td></tr><tr><td>Every edge used once</td><td>Yes</td><td>Yes</td></tr></table><h2>Fast exam decision</h2><div class="formula">0 odd → Euler circuit<br>2 odd → Euler line<br>More than 2 odd → Neither</div><p>Always check connectedness of the graph's non-isolated part before applying the degree test.</p>`},
+{title:"Formula and Theorem Revision",body:`<div class="section-label">12 · Quick revision</div><h1>Formula Collection</h1><div class="formula">Cut vertex: c(G − v) &gt; c(G)</div><div class="formula">κ(G) ≤ λ(G) ≤ δ(G)</div><div class="formula">Eulerian ⇔ connected + all vertices even degree</div><div class="formula">Semi-Eulerian ⇔ connected + exactly 2 odd-degree vertices</div><div class="formula">Trail: no repeated edges</div><div class="formula">Closed trail: start vertex = end vertex</div><h2>Exam checklist</h2><ul><li>Do not confuse a bridge with a cut vertex.</li><li>Delete incident edges when deleting a vertex.</li><li>Count odd-degree vertices carefully.</li><li>Check connectedness before using Euler's theorem.</li><li>Remember that vertices may repeat in a trail, but edges may not.</li></ul>`},
+{title:"GATE Practice Quiz",body:`<div class="section-label">13 · Test your understanding</div><h1>GATE-Level Quick Quiz</h1><p>Select an option. The explanation appears immediately after your answer.</p>
+<div class="question"><div class="question-title">Q1. A vertex whose removal increases the number of connected components is called:</div><button onclick="answer(this,true)">A. Cut vertex</button><button onclick="answer(this,false)">B. Pendant vertex</button><button onclick="answer(this,false)">C. Isolated edge</button><button onclick="answer(this,false)">D. Universal vertex</button><div class="answer"><b>Correct: A.</b><br>A cut vertex is also called an articulation point.</div></div>
+<div class="question"><div class="question-title">Q2. Two triangles share exactly one vertex. Which statement is true?</div><button onclick="answer(this,true)">A. The shared vertex is a cut vertex, but no edge is a bridge</button><button onclick="answer(this,false)">B. Every edge is a bridge</button><button onclick="answer(this,false)">C. The graph is Eulerian</button><button onclick="answer(this,false)">D. No vertex is a cut vertex</button><div class="answer"><b>Correct: A.</b><br>Deleting the shared vertex separates the triangles. Every edge still lies on a cycle, so no edge is a bridge.</div></div>
+<div class="question"><div class="question-title">Q3. Which inequality is the standard relation among vertex connectivity, edge connectivity and minimum degree?</div><button onclick="answer(this,false)">A. δ(G) ≤ λ(G) ≤ κ(G)</button><button onclick="answer(this,true)">B. κ(G) ≤ λ(G) ≤ δ(G)</button><button onclick="answer(this,false)">C. κ(G) = λ(G) = δ(G) always</button><button onclick="answer(this,false)">D. λ(G) ≤ κ(G) ≤ δ(G)</button><div class="answer"><b>Correct: B.</b><br>The standard inequality is κ(G) ≤ λ(G) ≤ δ(G).</div></div>
+<div class="question"><div class="question-title">Q4. A connected non-trivial graph is Eulerian if and only if:</div><button onclick="answer(this,false)">A. Exactly two vertices have odd degree</button><button onclick="answer(this,true)">B. Every vertex has even degree</button><button onclick="answer(this,false)">C. Every vertex has degree 2</button><button onclick="answer(this,false)">D. It has no cycles</button><div class="answer"><b>Correct: B.</b><br>A connected non-trivial graph has an Euler circuit exactly when every vertex has even degree.</div></div>
+<div class="question"><div class="question-title">Q5. A connected graph has exactly two odd-degree vertices. It is:</div><button onclick="answer(this,false)">A. Necessarily Eulerian</button><button onclick="answer(this,true)">B. Semi-Eulerian</button><button onclick="answer(this,false)">C. Necessarily a tree</button><button onclick="answer(this,false)">D. Disconnected</button><div class="answer"><b>Correct: B.</b><br>Exactly two odd-degree vertices in a connected graph characterize an Euler line.</div></div>
+<div class="question"><div class="question-title">Q6. Which sequence describes an Euler circuit?</div><button onclick="answer(this,false)">A. An open trail that may omit edges</button><button onclick="answer(this,true)">B. A closed trail that uses every edge exactly once</button><button onclick="answer(this,false)">C. A path that visits every vertex exactly once</button><button onclick="answer(this,false)">D. A walk that repeats every edge</button><div class="answer"><b>Correct: B.</b><br>An Euler circuit is closed and traverses every edge exactly once.</div></div>
+<div class="question"><div class="question-title">Q7. Two disjoint triangles have all vertices of degree 2. Why is their union not Eulerian?</div><button onclick="answer(this,false)">A. Some degrees are odd</button><button onclick="answer(this,true)">B. The graph is disconnected</button><button onclick="answer(this,false)">C. It contains cycles</button><button onclick="answer(this,false)">D. It has six vertices</button><div class="answer"><b>Correct: B.</b><br>Even degrees are not sufficient: the graph must also be connected.</div></div>
+<div class="question"><div class="question-title">Q8. A graph has four odd-degree vertices. Which conclusion is correct?</div><button onclick="answer(this,false)">A. It has an Euler circuit</button><button onclick="answer(this,false)">B. It has an Euler line</button><button onclick="answer(this,true)">C. It has neither an Euler circuit nor an Euler line covering all edges</button><button onclick="answer(this,false)">D. It must be disconnected</button><div class="answer"><b>Correct: C.</b><br>An Euler circuit requires zero odd vertices; an Euler line requires exactly two.</div></div>
+<div class="callout" id="score">Your score: 0 / 8 attempted</div>`},
+{title:"Lesson 07 — Completion Checklist",body:`<div class="section-label">14 · Lesson completed</div><h1>Your Lesson 07 Checklist</h1><p>Before moving to the next lecture, make sure you can explain and solve these without looking at the notes.</p><div class="example"><label><input type="checkbox"> Define a cut vertex and identify it by deleting the vertex and incident edges.</label><br><br><label><input type="checkbox"> Explain the bridge and cut-vertex statements, including the K₂ exception.</label><br><br><label><input type="checkbox"> Define a vertex cut and vertex connectivity κ(G).</label><br><br><label><input type="checkbox"> Recall and apply κ(G) ≤ λ(G) ≤ δ(G).</label><br><br><label><input type="checkbox"> Distinguish a trail from a closed trail.</label><br><br><label><input type="checkbox"> Define an Euler circuit and an Eulerian graph.</label><br><br><label><input type="checkbox"> Apply the connected + all-even-degree Euler theorem.</label><br><br><label><input type="checkbox"> Define an Euler line and a semi-Eulerian graph.</label><br><br><label><input type="checkbox"> Apply the connected + exactly-two-odd-degree theorem.</label></div><h2 style="text-align:center;margin-top:40px">MASTER THE CONCEPT</h2><p style="text-align:center">Find the cuts. Check the degrees. Trace every edge with confidence.</p><div class="callout"><b>Lesson 07 completed.</b> Revisit bookmarked pages and attempt the practice test again to strengthen your understanding.</div>`}
+];
+
+let current=0,fontSize=17,score=0,answered=0,touchX=0;
+const book=document.getElementById("book");
+const body=document.body;
+
+function render(){
+ book.innerHTML="";
+ const mobile=innerWidth<=760;
+ const indices=mobile?[current]:[current,current+1];
+ indices.forEach((i,j)=>{
+  if(i>=pages.length)return;
+  const data=pages[i],el=document.createElement("article");
+  el.className="page "+(mobile?"active":j===0?"left":"right");
+  el.style.fontSize=fontSize+"px";
+  if(data.cover){
+   el.innerHTML=`<div class="cover">
+    <div class="cover-emblem">✦</div>
+    <div class="cover-kicker">${data.tag}</div>
+    <h1>${data.title}</h1><h2>${data.subtitle}</h2>
+    <p>${data.description}</p>
+    <div class="cover-bottom">GATE COMPUTER SCIENCE · VOLUME 01</div>
+   </div><div class="page-number">${i+1}</div>`;
+  }else{
+   el.innerHTML=data.body+`<div class="page-number">${i+1}</div>`;
+  }
+  book.appendChild(el);
+ });
+ document.getElementById("pageInput").value=current+1;
+ document.getElementById("total").textContent=pages.length;
+ document.getElementById("progress").style.width=((current+1)/pages.length*100)+"%";
+ const lessonLabel=document.querySelector(".hero-strip span:last-child");
+ if(lessonLabel)lessonLabel.textContent="Volume 01 · Lesson 07";
+ localStorage.setItem("gm-graph-lesson07-page",current);
+ document.querySelectorAll("#tocList button").forEach(b=>{
+  b.classList.toggle("selected",Number(b.dataset.page)===current);
+ });
+}
+function turn(direction){
+ current=Math.max(0,Math.min(pages.length-1,current+direction));
+ book.classList.remove("turn-next","turn-prev");
+ void book.offsetWidth;
+ book.classList.add(direction>0?"turn-next":"turn-prev");
+ render();
+ setTimeout(()=>book.classList.remove("turn-next","turn-prev"),720);
+}
+function next(){if(current<pages.length-1)turn(1)}
+function previous(){if(current>0)turn(-1)}
+function go(){
+ const n=Number(document.getElementById("pageInput").value);
+ if(Number.isInteger(n)&&n>=1&&n<=pages.length){current=n-1;render()}
+}
+function changeFont(n){fontSize=Math.max(14,Math.min(25,fontSize+n));render()}
+function toggleTheme(){
+ body.classList.toggle("reader-dark");
+ showToast(body.classList.contains("reader-dark")?"Night reading mode enabled":"Day reading mode enabled");
+}
+function toggleTOC(){
+ document.getElementById("toc").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+function buildTOC(){
+ pages.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.textContent=(i+1).toString().padStart(2,"0")+"  ·  "+(p.title||"Cover");
+  b.dataset.page=i;
+  b.onclick=()=>{current=i;render();toggleTOC()};
+  document.getElementById("tocList").appendChild(b);
+ });
+}
+function bookmark(){
+ let list=JSON.parse(localStorage.getItem("gm-graph-lesson07-bookmarks")||"[]");
+ if(list.includes(current))list=list.filter(x=>x!==current);
+ else list.push(current);
+ localStorage.setItem("gm-graph-lesson07-bookmarks",JSON.stringify(list));
+ showToast(list.includes(current)?"Page saved to bookmarks":"Bookmark removed");
+}
+function showBookmarks(){
+ const list=JSON.parse(localStorage.getItem("gm-graph-lesson07-bookmarks")||"[]");
+ if(!list.length){showToast("No saved pages yet");return}
+ const choice=prompt("Saved pages: "+list.map(x=>x+1).join(", ")+". Enter page number to open:");
+ if(choice!==null&&Number.isInteger(Number(choice))&&Number(choice)>=1&&Number(choice)<=pages.length){
+  current=Number(choice)-1;render();
+ }
+}
+function answer(btn,correct){
+ const q=btn.closest(".question");
+ if(q.dataset.done)return;
+ q.dataset.done="1";
+ answered++;
+ if(correct){score++;btn.style.background="#cce6cf";btn.style.borderColor="#72a67b"}
+ else{btn.style.background="#f1d4d0";btn.style.borderColor="#d69b91"}
+ q.querySelectorAll("button").forEach(b=>b.disabled=true);
+ q.querySelector(".answer").classList.add("show");
+ const scoreBox=document.getElementById("score");
+ if(scoreBox)scoreBox.textContent="Your score: "+score+" / "+answered+" attempted";
+}
+function showToast(msg){
+ const t=document.getElementById("toast");
+ t.textContent=msg;t.classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight")next();
+ if(e.key==="ArrowLeft")previous();
+ if(e.key==="Escape"&&document.getElementById("toc").classList.contains("open"))toggleTOC();
+});
+book.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].screenX},{passive:true});
+book.addEventListener("touchend",e=>{
+ const dx=e.changedTouches[0].screenX-touchX;
+ if(dx<-60)next();
+ if(dx>60)previous();
+},{passive:true});
+window.addEventListener("resize",render);
+current=Math.min(Number(localStorage.getItem("gm-graph-lesson07-page")||0),pages.length-1);
+buildTOC();
+render();
+</script>
+</body>
+</html>
